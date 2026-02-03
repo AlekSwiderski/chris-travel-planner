@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wanderlust Terminal | Chris's Travel Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #F5F0E8;
+            --warm-white: #FFFEF9;
+            --terracotta: #C4704B;
+            --terracotta-dark: #A85A38;
+            --deep-teal: #1A4A4F;
+            --sage: #7A9E8E;
+            --sand: #D4C4A8;
+            --charcoal: #2D2D2D;
+            --burnt-orange: #E8863A;
+            --dusty-rose: #C9A89A;
+            --navy: #1E2D3D;
+            --gold: #D4A853;
+            --paper: #F9F6F0;
+            --ink: #1A1A1A;
+
+            --font-display: 'Bebas Neue', sans-serif;
+            --font-mono: 'DM Mono', monospace;
+            --font-body: 'Outfit', sans-serif;
+
+            --grain-opacity: 0.03;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--cream);
+            color: var(--charcoal);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: var(--grain-opacity);
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        /* Header */
+        .header {
+            background: var(--deep-teal);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(26, 74, 79, 0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--terracotta);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon::before {
+            content: '✈';
+            font-size: 1.5rem;
+            color: var(--warm-white);
+            transform: rotate(-45deg);
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 50%;
+            bottom: 0;
+            background: rgba(0,0,0,0.1);
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            color: var(--warm-white);
+            letter-spacing: 0.1em;
+        }
+
+        .logo-tagline {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--sage);
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--sage);
+        }
+
+        .status-indicator.home-base {
+            background: rgba(255,255,255,0.1);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+        }
+
+        .status-indicator.home-base strong {
+            color: var(--gold);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ADE80;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(0.9); }
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 380px 1fr;
+            min-height: calc(100vh - 76px);
+        }
+
+        /* Control Panel */
+        .control-panel {
+            background: var(--paper);
+            border-right: 1px solid var(--sand);
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            overflow-y: auto;
+            max-height: calc(100vh - 76px);
+        }
+
+        .panel-section {
+            background: var(--warm-white);
+            border-radius: 16px;
+            padding: 1.5rem;
+            border: 1px solid var(--sand);
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .panel-section:hover {
+            border-color: var(--terracotta);
+            box-shadow: 0 8px 30px rgba(196, 112, 75, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .section-number {
+            width: 28px;
+            height: 28px;
+            background: var(--deep-teal);
+            color: var(--warm-white);
+            font-family: var(--font-display);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            letter-spacing: 0.05em;
+            color: var(--charcoal);
+        }
+
+        /* Travel Mode Selector */
+        .travel-modes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .mode-btn {
+            background: var(--cream);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .mode-btn:hover {
+            background: var(--sand);
+            transform: translateY(-2px);
+        }
+
+        .mode-btn.active {
+            background: var(--terracotta);
+            border-color: var(--terracotta-dark);
+            color: var(--warm-white);
+        }
+
+        .mode-btn.active .mode-icon {
+            filter: brightness(10);
+        }
+
+        .mode-icon {
+            font-size: 1.75rem;
+            line-height: 1;
+        }
+
+        .mode-label {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Vibe Selector */
+        .vibe-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .vibe-chip {
+            background: var(--cream);
+            border: 1px solid var(--sand);
+            border-radius: 20px;
+            padding: 0.5rem 1rem;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .vibe-chip:hover {
+            border-color: var(--terracotta);
+            background: var(--warm-white);
+        }
+
+        .vibe-chip.active {
+            background: var(--deep-teal);
+            border-color: var(--deep-teal);
+            color: var(--warm-white);
+        }
+
+        /* Sliders */
+        .slider-container {
+            margin-bottom: 1.25rem;
+        }
+
+        .slider-container:last-child {
+            margin-bottom: 0;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .slider-name {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--charcoal);
+        }
+
+        .slider-value {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            color: var(--terracotta);
+        }
+
+        .slider-track {
+            position: relative;
+            height: 12px;
+            background: var(--cream);
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .slider-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: linear-gradient(90deg, var(--sage), var(--terracotta));
+            border-radius: 6px;
+            transition: width 0.2s ease;
+        }
+
+        .slider-markers {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+        }
+
+        .slider-marker {
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            color: var(--charcoal);
+            opacity: 0.5;
+        }
+
+        /* Duration Pills */
+        .duration-pills {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .duration-pill {
+            background: var(--cream);
+            border: 1px solid var(--sand);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .duration-pill:hover {
+            border-color: var(--terracotta);
+        }
+
+        .duration-pill.active {
+            background: var(--burnt-orange);
+            border-color: var(--burnt-orange);
+            color: var(--warm-white);
+        }
+
+        /* Generate Button */
+        .generate-btn {
+            background: linear-gradient(135deg, var(--terracotta), var(--burnt-orange));
+            color: var(--warm-white);
+            border: none;
+            border-radius: 16px;
+            padding: 1.25rem 2rem;
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            letter-spacing: 0.1em;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: auto;
+        }
+
+        .generate-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(196, 112, 75, 0.4);
+        }
+
+        .generate-btn:hover::before {
+            left: 100%;
+        }
+
+        .generate-btn:active {
+            transform: translateY(-1px);
+        }
+
+        /* Results Area */
+        .results-area {
+            padding: 2rem;
+            background: linear-gradient(180deg, var(--cream) 0%, var(--paper) 100%);
+            overflow-y: auto;
+            max-height: calc(100vh - 76px);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .results-title {
+            font-family: var(--font-display);
+            font-size: 2.5rem;
+            color: var(--deep-teal);
+            letter-spacing: 0.05em;
+        }
+
+        .results-subtitle {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--charcoal);
+            opacity: 0.6;
+            margin-top: 0.25rem;
+        }
+
+        .refresh-btn {
+            background: var(--warm-white);
+            border: 2px solid var(--sand);
+            border-radius: 12px;
+            padding: 0.75rem 1.25rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .refresh-btn:hover {
+            border-color: var(--terracotta);
+            color: var(--terracotta);
+        }
+
+        /* Destination Cards */
+        .destinations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .destination-card {
+            background: var(--warm-white);
+            border-radius: 20px;
+            overflow: hidden;
+            border: 1px solid var(--sand);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: cardAppear 0.6s ease forwards;
+        }
+
+        .destination-card:nth-child(1) { animation-delay: 0.1s; }
+        .destination-card:nth-child(2) { animation-delay: 0.2s; }
+        .destination-card:nth-child(3) { animation-delay: 0.3s; }
+        .destination-card:nth-child(4) { animation-delay: 0.4s; }
+        .destination-card:nth-child(5) { animation-delay: 0.5s; }
+        .destination-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes cardAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .destination-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 60px rgba(26, 74, 79, 0.15);
+            border-color: var(--terracotta);
+        }
+
+        .card-image {
+            height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-image-bg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.6s ease;
+        }
+
+        .destination-card:hover .card-image-bg {
+            transform: scale(1.1);
+        }
+
+        .card-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.6) 100%);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: var(--warm-white);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .card-match {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--terracotta);
+            color: var(--warm-white);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-family: var(--font-display);
+            font-size: 0.9rem;
+        }
+
+        .card-location {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            color: var(--warm-white);
+        }
+
+        .card-city {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            letter-spacing: 0.05em;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .card-country {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .card-content {
+            padding: 1.25rem;
+        }
+
+        .card-description {
+            font-size: 0.9rem;
+            line-height: 1.6;
+            color: var(--charcoal);
+            margin-bottom: 1rem;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+        }
+
+        .card-tag {
+            background: var(--cream);
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--deep-teal);
+        }
+
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--sand);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--charcoal);
+        }
+
+        .meta-icon {
+            font-size: 1rem;
+        }
+
+        .card-flight {
+            position: absolute;
+            bottom: 1rem;
+            right: 1rem;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            padding: 0.35rem 0.7rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            color: var(--warm-white);
+        }
+
+        .card-flight .flight-icon {
+            font-size: 0.85rem;
+        }
+
+        .proximity-badge {
+            background: var(--sage);
+            color: var(--warm-white);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-left: 0.5rem;
+        }
+
+        .proximity-badge.nearby {
+            background: var(--deep-teal);
+        }
+
+        .proximity-badge.regional {
+            background: var(--sage);
+        }
+
+        .proximity-badge.far {
+            background: var(--dusty-rose);
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 60vh;
+            text-align: center;
+        }
+
+        .empty-globe {
+            width: 150px;
+            height: 150px;
+            border: 4px solid var(--sand);
+            border-radius: 50%;
+            position: relative;
+            margin-bottom: 2rem;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-15px) rotate(5deg); }
+        }
+
+        .empty-globe::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--sand);
+        }
+
+        .empty-globe::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 60px;
+            border: 2px solid var(--sand);
+            border-radius: 50%;
+            transform: translateX(-50%);
+        }
+
+        .empty-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            color: var(--deep-teal);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-text {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--charcoal);
+            opacity: 0.6;
+            max-width: 300px;
+        }
+
+        /* Loading State */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(26, 74, 79, 0.95);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-compass {
+            width: 100px;
+            height: 100px;
+            border: 3px solid var(--sage);
+            border-radius: 50%;
+            position: relative;
+            animation: spin 2s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-compass::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 40px;
+            background: var(--terracotta);
+            transform: translate(-50%, -80%);
+            border-radius: 2px;
+        }
+
+        .loading-compass::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 4px;
+            height: 25px;
+            background: var(--warm-white);
+            transform: translate(-50%, 10%);
+            border-radius: 2px;
+        }
+
+        .loading-text {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: var(--warm-white);
+            letter-spacing: 0.1em;
+        }
+
+        .loading-subtext {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: var(--sage);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .control-panel {
+                max-height: none;
+                border-right: none;
+                border-bottom: 1px solid var(--sand);
+            }
+
+            .results-area {
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header {
+                padding: 1rem;
+            }
+
+            .logo-text {
+                font-size: 1.4rem;
+            }
+
+            .header-status {
+                display: none;
+            }
+
+            .control-panel {
+                padding: 1rem;
+            }
+
+            .results-area {
+                padding: 1rem;
+            }
+
+            .results-title {
+                font-size: 1.8rem;
+            }
+
+            .destinations-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon"></div>
+            <div>
+                <div class="logo-text">WANDERLUST TERMINAL</div>
+                <div class="logo-tagline">Chris's Personal Travel Planner</div>
+            </div>
+        </div>
+        <div class="header-status">
+            <div class="status-indicator home-base">
+                <span>📍</span>
+                <span>Home Base: <strong>Hong Kong</strong></span>
+            </div>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span>System Online</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <aside class="control-panel">
+            <!-- Travel Mode -->
+            <section class="panel-section">
+                <div class="section-header">
+                    <span class="section-number">01</span>
+                    <h2 class="section-title">TRAVEL MODE</h2>
+                </div>
+                <div class="travel-modes">
+                    <button class="mode-btn" data-mode="solo">
+                        <span class="mode-icon">🧭</span>
+                        <span class="mode-label">Solo</span>
+                    </button>
+                    <button class="mode-btn" data-mode="partner">
+                        <span class="mode-icon">💑</span>
+                        <span class="mode-label">With Wife</span>
+                    </button>
+                    <button class="mode-btn" data-mode="kids">
+                        <span class="mode-icon">👨‍👧‍👦</span>
+                        <span class="mode-label">With Kids</span>
+                    </button>
+                    <button class="mode-btn active" data-mode="family">
+                        <span class="mode-icon">🏡</span>
+                        <span class="mode-label">Full Family</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Vibe Selection -->
+            <section class="panel-section">
+                <div class="section-header">
+                    <span class="section-number">02</span>
+                    <h2 class="section-title">TRIP VIBE</h2>
+                </div>
+                <div class="vibe-grid">
+                    <button class="vibe-chip active" data-vibe="adventure">🏔 Adventure</button>
+                    <button class="vibe-chip" data-vibe="relaxation">🌴 Relaxation</button>
+                    <button class="vibe-chip" data-vibe="cultural">🏛 Cultural</button>
+                    <button class="vibe-chip" data-vibe="culinary">🍜 Culinary</button>
+                    <button class="vibe-chip" data-vibe="wildlife">🦁 Wildlife</button>
+                    <button class="vibe-chip" data-vibe="offbeat">🗿 Off-beat</button>
+                    <button class="vibe-chip" data-vibe="romantic">💫 Romantic</button>
+                    <button class="vibe-chip" data-vibe="historic">📜 Historic</button>
+                </div>
+            </section>
+
+            <!-- Energy & Budget -->
+            <section class="panel-section">
+                <div class="section-header">
+                    <span class="section-number">03</span>
+                    <h2 class="section-title">ENERGY & BUDGET</h2>
+                </div>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span class="slider-name">Energy Level</span>
+                        <span class="slider-value" id="energy-value">Medium</span>
+                    </div>
+                    <div class="slider-track" id="energy-slider" data-value="50">
+                        <div class="slider-fill" style="width: 50%"></div>
+                    </div>
+                    <div class="slider-markers">
+                        <span class="slider-marker">Chill</span>
+                        <span class="slider-marker">Active</span>
+                        <span class="slider-marker">Extreme</span>
+                    </div>
+                </div>
+                <div class="slider-container">
+                    <div class="slider-label">
+                        <span class="slider-name">Budget</span>
+                        <span class="slider-value" id="budget-value">$$$</span>
+                    </div>
+                    <div class="slider-track" id="budget-slider" data-value="60">
+                        <div class="slider-fill" style="width: 60%"></div>
+                    </div>
+                    <div class="slider-markers">
+                        <span class="slider-marker">$</span>
+                        <span class="slider-marker">$$$</span>
+                        <span class="slider-marker">$$$$$</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Duration -->
+            <section class="panel-section">
+                <div class="section-header">
+                    <span class="section-number">04</span>
+                    <h2 class="section-title">TRIP DURATION</h2>
+                </div>
+                <div class="duration-pills">
+                    <button class="duration-pill" data-days="3">Weekend</button>
+                    <button class="duration-pill active" data-days="7">1 Week</button>
+                    <button class="duration-pill" data-days="14">2 Weeks</button>
+                    <button class="duration-pill" data-days="21">3 Weeks</button>
+                    <button class="duration-pill" data-days="30">1 Month+</button>
+                </div>
+            </section>
+
+            <button class="generate-btn" id="generate-btn">
+                ✦ DISCOVER DESTINATIONS ✦
+            </button>
+        </aside>
+
+        <section class="results-area">
+            <div class="results-header">
+                <div>
+                    <h1 class="results-title">YOUR DISCOVERIES</h1>
+                    <p class="results-subtitle">Curated destinations from Hong Kong matching your criteria</p>
+                </div>
+                <button class="refresh-btn" id="refresh-btn">
+                    <span>↻</span> Refresh
+                </button>
+            </div>
+
+            <div id="results-container">
+                <div class="empty-state">
+                    <div class="empty-globe"></div>
+                    <h2 class="empty-title">READY TO EXPLORE?</h2>
+                    <p class="empty-text">Configure your travel preferences and hit discover to find your next adventure</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div class="loading-overlay" id="loading">
+        <div class="loading-compass"></div>
+        <div class="loading-text">SCANNING THE GLOBE</div>
+        <div class="loading-subtext">Calculating routes from Hong Kong...</div>
+    </div>
+
+    <script>
+        // Destination Database (with flight hours from Hong Kong)
+        const destinations = [
+            // === ASIA-PACIFIC (Close to HK) ===
+            {
+                city: "Kyoto",
+                country: "Japan",
+                vibes: ["relaxation", "cultural", "culinary"],
+                modes: ["solo", "partner", "family"],
+                energy: 40,
+                budget: 70,
+                minDays: 5,
+                flightHours: 4,
+                image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=800",
+                description: "Ancient temples draped in maple leaves. Zen gardens, geisha districts, and centuries of refined tranquility.",
+                tags: ["Temples", "Gardens", "Traditional"],
+                badge: "🎋 Zen Escape"
+            },
+            {
+                city: "Tokyo",
+                country: "Japan",
+                vibes: ["culinary", "cultural", "offbeat"],
+                modes: ["solo", "partner", "family"],
+                energy: 65,
+                budget: 70,
+                minDays: 7,
+                flightHours: 4,
+                image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?w=800",
+                description: "From $10 ramen to $500 omakase. Neon-lit streets hide the world's most innovative and traditional cuisine.",
+                tags: ["Ramen", "Sushi", "Innovation"],
+                badge: "🍱 Culinary Odyssey"
+            },
+            {
+                city: "Taipei",
+                country: "Taiwan",
+                vibes: ["culinary", "cultural", "relaxation"],
+                modes: ["solo", "partner", "family"],
+                energy: 45,
+                budget: 40,
+                minDays: 4,
+                flightHours: 1.5,
+                image: "https://images.unsplash.com/photo-1470004914212-05527e49370b?w=800",
+                description: "Night market paradise meets hot spring heaven. Street food, temple hopping, and Jiufen's misty mountain magic.",
+                tags: ["Night Markets", "Hot Springs", "Temples"],
+                badge: "🏮 Weekend Escape"
+            },
+            {
+                city: "Seoul",
+                country: "South Korea",
+                vibes: ["culinary", "cultural", "offbeat"],
+                modes: ["solo", "partner", "family"],
+                energy: 60,
+                budget: 55,
+                minDays: 5,
+                flightHours: 3.5,
+                image: "https://images.unsplash.com/photo-1534274988757-a28bf1a57c17?w=800",
+                description: "K-culture capital where palace grounds meet neon streets. BBQ alleys, jimjilbangs, and cutting-edge cool.",
+                tags: ["K-Culture", "Food", "Modern"],
+                badge: "🎤 Dynamic City"
+            },
+            {
+                city: "Palawan",
+                country: "Philippines",
+                vibes: ["relaxation", "adventure"],
+                modes: ["partner", "family"],
+                energy: 30,
+                budget: 40,
+                minDays: 5,
+                flightHours: 2.5,
+                image: "https://images.unsplash.com/photo-1518509562904-e7ef99cdcc86?w=800",
+                description: "Limestone cliffs rise from turquoise lagoons. Island hop through El Nido's hidden beaches and underwater gardens.",
+                tags: ["Island", "Diving", "Paradise"],
+                badge: "🏝 Hidden Paradise"
+            },
+            {
+                city: "Bali",
+                country: "Indonesia",
+                vibes: ["relaxation", "cultural", "adventure"],
+                modes: ["partner", "family", "solo"],
+                energy: 40,
+                budget: 45,
+                minDays: 7,
+                flightHours: 5,
+                image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=800",
+                description: "Rice terraces cascade to surf breaks. Temple ceremonies, volcano treks, and Ubud's artistic soul.",
+                tags: ["Temples", "Beaches", "Yoga"],
+                badge: "🌺 Island of Gods"
+            },
+            {
+                city: "Angkor",
+                country: "Cambodia",
+                vibes: ["historic", "cultural", "offbeat"],
+                modes: ["solo", "partner", "family"],
+                energy: 55,
+                budget: 35,
+                minDays: 4,
+                flightHours: 2.5,
+                image: "https://images.unsplash.com/photo-1569074187119-c87815b476da?w=800",
+                description: "Jungle-wrapped Khmer temples at dawn. World's largest religious monument where ancient empire meets ta prohm's roots.",
+                tags: ["Temples", "Khmer", "Jungle"],
+                badge: "🌿 Lost Empire"
+            },
+            {
+                city: "Luang Prabang",
+                country: "Laos",
+                vibes: ["cultural", "relaxation", "offbeat"],
+                modes: ["solo", "partner"],
+                energy: 30,
+                budget: 30,
+                minDays: 4,
+                flightHours: 2,
+                image: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?w=800",
+                description: "Monks collect alms at dawn on UNESCO streets. French-Lao fusion, Mekong sunsets, and timeless serenity.",
+                tags: ["UNESCO", "Monks", "Mekong"],
+                badge: "🙏 Spiritual Haven"
+            },
+            {
+                city: "Hanoi",
+                country: "Vietnam",
+                vibes: ["culinary", "cultural", "historic"],
+                modes: ["solo", "partner", "family"],
+                energy: 55,
+                budget: 30,
+                minDays: 5,
+                flightHours: 2,
+                image: "https://images.unsplash.com/photo-1509030450996-dd1a26dda07a?w=800",
+                description: "Ancient quarter chaos meets French colonial charm. Pho at dawn, bia hoi at dusk, and motorbike symphonies between.",
+                tags: ["Street Food", "Old Quarter", "History"],
+                badge: "🍜 Street Food Heaven"
+            },
+            {
+                city: "Borneo",
+                country: "Malaysia",
+                vibes: ["wildlife", "adventure", "offbeat"],
+                modes: ["solo", "partner", "family"],
+                energy: 60,
+                budget: 55,
+                minDays: 7,
+                flightHours: 3,
+                image: "https://images.unsplash.com/photo-1544735716-392fe2489ffa?w=800",
+                description: "Orangutans in ancient rainforest. Pygmy elephants, proboscis monkeys, and some of Earth's oldest jungle ecosystems.",
+                tags: ["Orangutan", "Rainforest", "Biodiversity"],
+                badge: "🦧 Primal Forest"
+            },
+            {
+                city: "Maldives",
+                country: "Maldives",
+                vibes: ["relaxation", "romantic"],
+                modes: ["partner"],
+                energy: 20,
+                budget: 95,
+                minDays: 5,
+                flightHours: 5.5,
+                image: "https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=800",
+                description: "Overwater villas floating on crystal seas. Private island luxury where the only agenda is sunset watching.",
+                tags: ["Luxury", "Beach", "Diving"],
+                badge: "💎 Ultra Luxury"
+            },
+            {
+                city: "Sri Lanka",
+                country: "Sri Lanka",
+                vibes: ["adventure", "cultural", "wildlife"],
+                modes: ["solo", "partner", "family"],
+                energy: 55,
+                budget: 40,
+                minDays: 10,
+                flightHours: 5,
+                image: "https://images.unsplash.com/photo-1586613835341-7f44e1c94f78?w=800",
+                description: "Teardrop island of extremes. Leopards, tea hills, ancient ruins, and surf breaks packed into pocket-sized paradise.",
+                tags: ["Diverse", "Wildlife", "Beaches"],
+                badge: "💎 Compact Gem"
+            },
+            {
+                city: "Queenstown",
+                country: "New Zealand",
+                vibes: ["adventure", "wildlife"],
+                modes: ["solo", "partner", "family"],
+                energy: 80,
+                budget: 70,
+                minDays: 7,
+                flightHours: 11,
+                image: "https://images.unsplash.com/photo-1507699622108-4be3abd695ad?w=800",
+                description: "Bungee jumping birthplace meets stunning fjords. The adventure capital delivers adrenaline with breathtaking Remarkables backdrop.",
+                tags: ["Extreme Sports", "Scenic", "Hiking"],
+                badge: "🏔 Adventure Hub"
+            },
+            {
+                city: "Bhutan",
+                country: "Bhutan",
+                vibes: ["offbeat", "cultural", "historic"],
+                modes: ["solo", "partner"],
+                energy: 55,
+                budget: 75,
+                minDays: 7,
+                flightHours: 4.5,
+                image: "https://images.unsplash.com/photo-1553856622-d1b352e9a211?w=800",
+                description: "Happiness measured in gross national product. Tiger's Nest monastery, untouched traditions, and Himalayan mystery.",
+                tags: ["Buddhist", "Mountains", "Preserved"],
+                badge: "🏔 Hidden Kingdom"
+            },
+            {
+                city: "Rajasthan",
+                country: "India",
+                vibes: ["cultural", "historic", "adventure"],
+                modes: ["solo", "partner"],
+                energy: 60,
+                budget: 40,
+                minDays: 10,
+                flightHours: 6,
+                image: "https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800",
+                description: "Maharaja palaces rise from desert sands. Jaipur's pink walls, Jodhpur's blue maze, and Udaipur's lake romance.",
+                tags: ["Palaces", "Desert", "Heritage"],
+                badge: "👑 Royal India"
+            },
+            {
+                city: "Varanasi",
+                country: "India",
+                vibes: ["cultural", "offbeat", "historic"],
+                modes: ["solo"],
+                energy: 70,
+                budget: 25,
+                minDays: 4,
+                flightHours: 5.5,
+                image: "https://images.unsplash.com/photo-1561361513-2d000a50f0dc?w=800",
+                description: "Sacred Ganges rituals at dawn. One of humanity's oldest cities where death and life intertwine on ancient ghats.",
+                tags: ["Spiritual", "Ancient", "Intense"],
+                badge: "🕉 Sacred City"
+            },
+            // === LONG-HAUL DESTINATIONS ===
+            {
+                city: "Tromsø",
+                country: "Norway",
+                vibes: ["adventure", "offbeat"],
+                modes: ["solo", "partner"],
+                energy: 60,
+                budget: 80,
+                minDays: 5,
+                flightHours: 14,
+                image: "https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=800",
+                description: "Chase the Northern Lights from Arctic wilderness. Dog sledding, whale watching, and Sami culture under the polar sky.",
+                tags: ["Aurora", "Arctic", "Winter"],
+                badge: "❄ Arctic Gateway"
+            },
+            {
+                city: "Patagonia",
+                country: "Argentina/Chile",
+                vibes: ["adventure", "wildlife"],
+                modes: ["solo", "partner"],
+                energy: 90,
+                budget: 60,
+                minDays: 12,
+                flightHours: 26,
+                image: "https://images.unsplash.com/photo-1531761535209-180857e963b9?w=800",
+                description: "End-of-the-world trekking through Torres del Paine. Glaciers, guanacos, and granite spires in raw wilderness.",
+                tags: ["Trekking", "Glaciers", "Remote"],
+                badge: "🧗 Explorer's Dream"
+            },
+            {
+                city: "Fez",
+                country: "Morocco",
+                vibes: ["cultural", "culinary", "historic"],
+                modes: ["solo", "partner"],
+                energy: 50,
+                budget: 40,
+                minDays: 5,
+                flightHours: 15,
+                image: "https://images.unsplash.com/photo-1549140600-78c9b8275e9d?w=800",
+                description: "World's largest car-free urban area. Navigate medieval medinas, ancient tanneries, and centuries of living history.",
+                tags: ["Medina", "Artisan", "History"],
+                badge: "🕌 Living History"
+            },
+            {
+                city: "Oaxaca",
+                country: "Mexico",
+                vibes: ["cultural", "culinary"],
+                modes: ["solo", "partner", "family"],
+                energy: 45,
+                budget: 35,
+                minDays: 7,
+                flightHours: 20,
+                image: "https://images.unsplash.com/photo-1518105779142-d975f22f1b0a?w=800",
+                description: "Indigenous traditions meet world-class cuisine. Mezcal, mole, and Monte Albán pyramids in colorful colonial streets.",
+                tags: ["Food", "Art", "Indigenous"],
+                badge: "🎭 Cultural Heart"
+            },
+            {
+                city: "San Sebastián",
+                country: "Spain",
+                vibes: ["culinary", "relaxation"],
+                modes: ["partner", "solo"],
+                energy: 35,
+                budget: 75,
+                minDays: 4,
+                flightHours: 14,
+                image: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800",
+                description: "World's highest Michelin star density. Pintxos hopping through old town with Europe's best urban beach nearby.",
+                tags: ["Gastronomy", "Beach", "Basque"],
+                badge: "🍴 Food Capital"
+            },
+            {
+                city: "Lima",
+                country: "Peru",
+                vibes: ["culinary", "cultural"],
+                modes: ["solo", "partner"],
+                energy: 45,
+                budget: 50,
+                minDays: 6,
+                flightHours: 22,
+                image: "https://images.unsplash.com/photo-1531968455001-5c5272a41129?w=800",
+                description: "South America's gastronomic capital. Ceviche perfection, Nikkei fusion, and pre-Columbian heritage on Pacific cliffs.",
+                tags: ["Ceviche", "Fusion", "Coast"],
+                badge: "🐟 Food Revolution"
+            },
+            {
+                city: "Galápagos",
+                country: "Ecuador",
+                vibes: ["wildlife", "adventure"],
+                modes: ["family", "partner", "solo"],
+                energy: 55,
+                budget: 85,
+                minDays: 8,
+                flightHours: 23,
+                image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800",
+                description: "Evolution's laboratory. Snorkel with sea lions, walk among giant tortoises, and witness wildlife without fear of humans.",
+                tags: ["Endemic", "Diving", "Unique"],
+                badge: "🐢 Living Lab"
+            },
+            {
+                city: "Serengeti",
+                country: "Tanzania",
+                vibes: ["wildlife", "adventure"],
+                modes: ["family", "partner"],
+                energy: 50,
+                budget: 80,
+                minDays: 7,
+                flightHours: 14,
+                image: "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=800",
+                description: "Witness the Great Migration. Two million wildebeest, zebras, and predators in Earth's most epic wildlife spectacle.",
+                tags: ["Safari", "Migration", "Big Five"],
+                badge: "🦁 Ultimate Safari"
+            },
+            {
+                city: "Socotra",
+                country: "Yemen",
+                vibes: ["offbeat", "adventure"],
+                modes: ["solo"],
+                energy: 75,
+                budget: 60,
+                minDays: 7,
+                flightHours: 10,
+                image: "https://images.unsplash.com/photo-1583266033088-eb8d4a6da2fd?w=800",
+                description: "Alien landscapes on Earth. Dragon blood trees, endemic species, and Arabian isolation in the Indian Ocean.",
+                tags: ["Remote", "Unique", "Endemic"],
+                badge: "👽 Alien World"
+            },
+            {
+                city: "Svalbard",
+                country: "Norway",
+                vibes: ["offbeat", "wildlife", "adventure"],
+                modes: ["solo", "partner"],
+                energy: 65,
+                budget: 90,
+                minDays: 6,
+                flightHours: 16,
+                image: "https://images.unsplash.com/photo-1548877986-0390246165c3?w=800",
+                description: "Polar bears outnumber people. Midnight sun, abandoned Soviet towns, and the Global Seed Vault at world's edge.",
+                tags: ["Polar", "Remote", "Extreme"],
+                badge: "🐻‍❄️ Edge of World"
+            },
+            {
+                city: "Santorini",
+                country: "Greece",
+                vibes: ["romantic", "relaxation"],
+                modes: ["partner"],
+                energy: 30,
+                budget: 75,
+                minDays: 4,
+                flightHours: 13,
+                image: "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800",
+                description: "Whitewashed villages cascading into caldera sunsets. Wine caves, volcanic beaches, and Mediterranean romance perfected.",
+                tags: ["Sunset", "Wine", "Views"],
+                badge: "💕 Romance Central"
+            },
+            {
+                city: "Amalfi Coast",
+                country: "Italy",
+                vibes: ["romantic", "culinary", "relaxation"],
+                modes: ["partner"],
+                energy: 40,
+                budget: 80,
+                minDays: 5,
+                flightHours: 13,
+                image: "https://images.unsplash.com/photo-1534008897995-27a23e859048?w=800",
+                description: "Pastel villages clinging to dramatic cliffs. Limoncello, luxury, and la dolce vita on Mediterranean's most scenic coastline.",
+                tags: ["Coastal", "Italian", "Scenic"],
+                badge: "🍋 Dolce Vita"
+            },
+            {
+                city: "Petra",
+                country: "Jordan",
+                vibes: ["historic", "adventure", "cultural"],
+                modes: ["solo", "partner", "family"],
+                energy: 60,
+                budget: 55,
+                minDays: 4,
+                flightHours: 10,
+                image: "https://images.unsplash.com/photo-1579606032821-4e6161c81571?w=800",
+                description: "Rose-red city carved into cliffs. Nabataean engineering marvel emerging from desert canyons after 2000 years.",
+                tags: ["Ancient", "Desert", "Wonder"],
+                badge: "🏛 World Wonder"
+            },
+            {
+                city: "Costa Rica",
+                country: "Costa Rica",
+                vibes: ["adventure", "wildlife", "relaxation"],
+                modes: ["family", "partner"],
+                energy: 50,
+                budget: 55,
+                minDays: 10,
+                flightHours: 21,
+                image: "https://images.unsplash.com/photo-1518259102261-b40117eabbc9?w=800",
+                description: "Pura vida with sloths and toucans. Zip-lines, volcanoes, and beaches perfect for adventurous families.",
+                tags: ["Family", "Nature", "Adventure"],
+                badge: "🦥 Family Adventure"
+            },
+            {
+                city: "Iceland",
+                country: "Iceland",
+                vibes: ["adventure", "offbeat", "wildlife"],
+                modes: ["family", "partner", "solo"],
+                energy: 55,
+                budget: 85,
+                minDays: 8,
+                flightHours: 15,
+                image: "https://images.unsplash.com/photo-1504893524553-b855bce32c67?w=800",
+                description: "Fire and ice collide. Waterfalls, geysers, puffins, and Northern Lights in Europe's last great wilderness.",
+                tags: ["Geothermal", "Dramatic", "Safe"],
+                badge: "🌋 Fire & Ice"
+            },
+            {
+                city: "Slovenia",
+                country: "Slovenia",
+                vibes: ["adventure", "cultural", "relaxation"],
+                modes: ["family", "partner"],
+                energy: 45,
+                budget: 50,
+                minDays: 7,
+                flightHours: 12,
+                image: "https://images.unsplash.com/photo-1586968295472-89d2b6f33033?w=800",
+                description: "Europe's hidden gem. Lake Bled's fairy tale, Ljubljana's charm, and Alps to Adriatic in pocket-sized perfection.",
+                tags: ["Compact", "Beautiful", "Value"],
+                badge: "✨ Hidden Gem"
+            },
+            {
+                city: "Mongolia",
+                country: "Mongolia",
+                vibes: ["offbeat", "adventure", "cultural"],
+                modes: ["solo", "partner"],
+                energy: 75,
+                budget: 45,
+                minDays: 10,
+                flightHours: 4,
+                image: "https://images.unsplash.com/photo-1508739773434-c26b3d09e071?w=800",
+                description: "Endless steppe under infinite sky. Nomad homestays, eagle hunters, and Genghis Khan's untamed legacy.",
+                tags: ["Nomadic", "Steppe", "Remote"],
+                badge: "🐎 Last Frontier"
+            },
+            {
+                city: "Komodo",
+                country: "Indonesia",
+                vibes: ["adventure", "wildlife"],
+                modes: ["solo", "partner"],
+                energy: 65,
+                budget: 50,
+                minDays: 4,
+                flightHours: 6,
+                image: "https://images.unsplash.com/photo-1518877593221-1f28583780b4?w=800",
+                description: "Dragons still roam these islands. Pink beaches, manta rays, and prehistoric predators in Indonesian paradise.",
+                tags: ["Dragons", "Diving", "Unique"],
+                badge: "🐉 Dragon Territory"
+            },
+            {
+                city: "Hokkaido",
+                country: "Japan",
+                vibes: ["adventure", "culinary", "relaxation"],
+                modes: ["family", "partner", "solo"],
+                energy: 50,
+                budget: 65,
+                minDays: 7,
+                flightHours: 5,
+                image: "https://images.unsplash.com/photo-1542640244-7e672d6cef4e?w=800",
+                description: "Japan's wild north. Powder snow legends, lavender fields, fresh seafood, and onsen villages in volcanic landscapes.",
+                tags: ["Skiing", "Onsen", "Nature"],
+                badge: "❄ Winter Wonderland"
+            }
+        ];
+
+        // State
+        let state = {
+            mode: 'family',
+            vibes: ['adventure'],
+            energy: 50,
+            budget: 60,
+            duration: 7
+        };
+
+        // DOM Elements
+        const modeButtons = document.querySelectorAll('.mode-btn');
+        const vibeChips = document.querySelectorAll('.vibe-chip');
+        const energySlider = document.getElementById('energy-slider');
+        const budgetSlider = document.getElementById('budget-slider');
+        const durationPills = document.querySelectorAll('.duration-pill');
+        const generateBtn = document.getElementById('generate-btn');
+        const refreshBtn = document.getElementById('refresh-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const loadingOverlay = document.getElementById('loading');
+
+        // Event Listeners
+        modeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                modeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                state.mode = btn.dataset.mode;
+            });
+        });
+
+        vibeChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                chip.classList.toggle('active');
+                const vibe = chip.dataset.vibe;
+                if (chip.classList.contains('active')) {
+                    if (!state.vibes.includes(vibe)) {
+                        state.vibes.push(vibe);
+                    }
+                } else {
+                    state.vibes = state.vibes.filter(v => v !== vibe);
+                }
+            });
+        });
+
+        function setupSlider(slider, valueEl, getValue) {
+            const updateSlider = (e) => {
+                const rect = slider.getBoundingClientRect();
+                const x = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+                const percent = (x / rect.width) * 100;
+                slider.querySelector('.slider-fill').style.width = `${percent}%`;
+                slider.dataset.value = percent;
+                valueEl.textContent = getValue(percent);
+
+                if (slider.id === 'energy-slider') {
+                    state.energy = percent;
+                } else {
+                    state.budget = percent;
+                }
+            };
+
+            slider.addEventListener('mousedown', (e) => {
+                updateSlider(e);
+                const onMove = (e) => updateSlider(e);
+                const onUp = () => {
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                };
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+        }
+
+        setupSlider(energySlider, document.getElementById('energy-value'), (v) => {
+            if (v < 33) return 'Chill';
+            if (v < 66) return 'Medium';
+            return 'High Energy';
+        });
+
+        setupSlider(budgetSlider, document.getElementById('budget-value'), (v) => {
+            if (v < 25) return '$';
+            if (v < 50) return '$$';
+            if (v < 75) return '$$$';
+            return '$$$$';
+        });
+
+        durationPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                durationPills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                state.duration = parseInt(pill.dataset.days);
+            });
+        });
+
+        generateBtn.addEventListener('click', generateResults);
+        refreshBtn.addEventListener('click', generateResults);
+
+        function generateResults() {
+            loadingOverlay.classList.add('active');
+
+            setTimeout(() => {
+                const results = findDestinations();
+                renderResults(results);
+                loadingOverlay.classList.remove('active');
+            }, 1500);
+        }
+
+        function findDestinations() {
+            const modeMap = {
+                'solo': 'solo',
+                'partner': 'partner',
+                'kids': 'family',
+                'family': 'family'
+            };
+
+            let scored = destinations.map(dest => {
+                let score = 0;
+
+                // Mode matching
+                const mappedMode = modeMap[state.mode];
+                if (dest.modes.includes(state.mode) || dest.modes.includes(mappedMode)) {
+                    score += 30;
+                } else {
+                    score -= 50; // Heavy penalty for mode mismatch
+                }
+
+                // Vibe matching
+                const vibeMatches = state.vibes.filter(v => dest.vibes.includes(v)).length;
+                score += vibeMatches * 25;
+
+                // Energy matching (closer is better)
+                const energyDiff = Math.abs(dest.energy - state.energy);
+                score += Math.max(0, 20 - energyDiff * 0.3);
+
+                // Budget matching (destination should be at or below budget)
+                const budgetDiff = state.budget - dest.budget;
+                if (budgetDiff >= 0) {
+                    score += 15;
+                } else {
+                    score += Math.max(0, 15 + budgetDiff * 0.5);
+                }
+
+                // Duration matching
+                if (state.duration >= dest.minDays) {
+                    score += 15;
+                } else {
+                    score -= 10;
+                }
+
+                // PROXIMITY SCORING (from Hong Kong)
+                // Shorter trips strongly favor closer destinations
+                // Longer trips are more flexible with distance
+                const flightHours = dest.flightHours || 10;
+                let proximityBonus = 0;
+
+                if (state.duration <= 3) {
+                    // Weekend trips: strongly favor < 4 hours
+                    if (flightHours <= 3) proximityBonus = 25;
+                    else if (flightHours <= 5) proximityBonus = 15;
+                    else if (flightHours <= 8) proximityBonus = 0;
+                    else proximityBonus = -20; // Penalty for long flights on short trips
+                } else if (state.duration <= 7) {
+                    // 1 week: favor regional but allow long-haul
+                    if (flightHours <= 4) proximityBonus = 15;
+                    else if (flightHours <= 8) proximityBonus = 8;
+                    else if (flightHours <= 14) proximityBonus = 0;
+                    else proximityBonus = -5;
+                } else if (state.duration <= 14) {
+                    // 2 weeks: slight bonus for closer, but long-haul is fine
+                    if (flightHours <= 6) proximityBonus = 8;
+                    else proximityBonus = 0;
+                } else {
+                    // 3+ weeks: distance doesn't matter as much
+                    // Slight bonus for far-flung destinations (worth the flight)
+                    if (flightHours >= 15) proximityBonus = 5;
+                }
+
+                score += proximityBonus;
+
+                // Add some randomness for variety
+                score += Math.random() * 10;
+
+                // Calculate proximity category for display
+                let proximityLabel = '';
+                if (flightHours <= 4) proximityLabel = 'nearby';
+                else if (flightHours <= 8) proximityLabel = 'regional';
+                else proximityLabel = 'far';
+
+                return {
+                    ...dest,
+                    score,
+                    match: Math.min(98, Math.round(50 + score)),
+                    proximityLabel
+                };
+            });
+
+            // Filter and sort
+            return scored
+                .filter(d => d.score > 20)
+                .sort((a, b) => b.score - a.score)
+                .slice(0, 6);
+        }
+
+        function renderResults(results) {
+            if (results.length === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-globe"></div>
+                        <h2 class="empty-title">NO MATCHES FOUND</h2>
+                        <p class="empty-text">Try adjusting your filters for more destination options</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsContainer.innerHTML = `
+                <div class="destinations-grid">
+                    ${results.map(dest => `
+                        <article class="destination-card">
+                            <div class="card-image">
+                                <img class="card-image-bg" src="${dest.image}" alt="${dest.city}" loading="lazy">
+                                <div class="card-overlay"></div>
+                                <span class="card-badge">${dest.badge}</span>
+                                <span class="card-match">${dest.match}% Match</span>
+                                <div class="card-location">
+                                    <h3 class="card-city">${dest.city}</h3>
+                                    <span class="card-country">${dest.country}</span>
+                                </div>
+                                <div class="card-flight">
+                                    <span class="flight-icon">✈</span>
+                                    <span>${dest.flightHours}h from HKG</span>
+                                </div>
+                            </div>
+                            <div class="card-content">
+                                <p class="card-description">${dest.description}</p>
+                                <div class="card-tags">
+                                    ${dest.tags.map(tag => `<span class="card-tag">${tag}</span>`).join('')}
+                                    <span class="proximity-badge ${dest.proximityLabel}">${dest.proximityLabel === 'nearby' ? '< 4h' : dest.proximityLabel === 'regional' ? '4-8h' : '8h+'}</span>
+                                </div>
+                                <div class="card-meta">
+                                    <span class="meta-item">
+                                        <span class="meta-icon">📅</span>
+                                        ${dest.minDays}+ days
+                                    </span>
+                                    <span class="meta-item">
+                                        <span class="meta-icon">⚡</span>
+                                        ${dest.energy < 40 ? 'Low' : dest.energy < 70 ? 'Medium' : 'High'} Energy
+                                    </span>
+                                    <span class="meta-item">
+                                        <span class="meta-icon">💰</span>
+                                        ${'$'.repeat(Math.ceil(dest.budget / 25))}
+                                    </span>
+                                </div>
+                            </div>
+                        </article>
+                    `).join('')}
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
